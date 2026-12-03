@@ -2,6 +2,7 @@ import { useNuiEvent } from './hooks/useNuiEvent';
 import { setClipboard } from './utils/setClipboard';
 import { fetchNui } from './utils/fetchNui';
 import Dev from './features/dev';
+import Progressbar from './features/example/Progressbar';
 import { isEnvBrowser } from './utils/misc';
 import { theme } from './theme';
 import { MantineProvider } from '@mantine/core';
@@ -18,6 +19,7 @@ const App: React.FC = () => {
 
   return (
     <MantineProvider withNormalizeCSS withGlobalStyles theme={{ ...theme, ...config }}>
+      <Progressbar />
       {isEnvBrowser() && <Dev />}
     </MantineProvider>
   );

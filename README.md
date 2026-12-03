@@ -34,9 +34,10 @@ src/
 ├── main.tsx                Entry point og providers
 ├── components/             Delte komponenter (LibIcon)
 ├── features/
-│   └── dev/
-│       ├── index.tsx       Developer-menuen (den orange knap)
-│       └── debug/index.ts  Listen over test-knapper
+│   ├── dev/
+│   │   ├── index.tsx       Developer-menuen (den orange knap)
+│   │   └── debug/index.ts  Listen over test-knapper
+│   └── example/            Eksempel-progressbar (kan slettes)
 ├── hooks/                  useNuiEvent, useKeyPress
 ├── providers/              Config, Locale og ErrorBoundary
 ├── theme/                  Mantine-tema
@@ -61,49 +62,115 @@ npm install
 npm run dev
 ```
 
+## 🧪 Prøv eksemplet
+
+Boilerplatet kommer med en eksempel-progressbar, så du kan se, hvordan det hele hænger sammen, før du bygger dine egne UI'er.
+
+1. Kør `npm run dev` og åbn [http://localhost:3000](http://localhost:3000)
+2. Klik på den orange knap nede i højre hjørne
+3. Klik på **Start progressbar** under **Eksempel**
+
+Progressbaren dukker op nede i bunden i midten og fylder sig selv op på 5 sekunder.
+
+Eksemplet ligger i `src/features/example/`:
+
+| Fil | Hvad den gør |
+| --- | --- |
+| `Progressbar.tsx` | Selve UI'et. Lytter efter `progress` og `progressCancel` med `useNuiEvent` |
+| `types.ts` | Typen for de data, Lua sender |
+| `debug.ts` | Test-knapperne i developer-menuen |
+
+### Brug progressbaren in-game
+
+Start progressbaren fra Lua:
+
+```lua
+SendNUIMessage({
+    action = 'progress',
+    data = {
+        label = 'Farmer Weed...',
+        duration = 5000,
+        cancelKey = 'E',
+        cancelLabel = 'Stop farm'
+    }
+})
+```
+
+Når den er færdig, kalder den `progressComplete`:
+
+```lua
+RegisterNUICallback('progressComplete', function(_, cb)
+    print('Progressbar færdig')
+    cb('ok')
+end)
+```
+
+Teksten "[E] Stop farm" er kun en hint. Selve tasten fanger du i Lua og stopper progressbaren sådan her:
+
+```lua
+SendNUIMessage({ action = 'progressCancel' })
+```
+
+### Fjern eksemplet
+
+Når du er klar til at bygge din egen UI, fjerner du eksemplet i tre trin:
+
+1. Slet mappen `src/features/example/`
+2. Fjern disse to linjer i `src/App.tsx`:
+```tsx
+import Progressbar from './features/example/Progressbar';
+<Progressbar />
+```
+3. Fjern eksemplet i `src/features/dev/debug/index.ts`:
+```ts
+import { exampleDebug } from '../../example/debug';
+
+export const debugGroups: DebugGroup[] = [exampleDebug];
+```
+så den bliver til:
+```ts
+export const debugGroups: DebugGroup[] = [];
+```
+
 ## ❔ Brug
 
 ### 1. Lav en ny UI
 
-Opret en mappe under `src/features/`, fx `src/features/notifications/Notifications.tsx`, og lyt efter en besked med `useNuiEvent`:
+Opret en mappe under `src/features/`, fx `src/features/textui/TextUI.tsx`, og lyt efter en besked med `useNuiEvent`:
 
 ```tsx
 import { useState } from 'react';
 import { useNuiEvent } from '../../hooks/useNuiEvent';
 
-interface NotifyData {
-  title: string;
-  description?: string;
+interface TextUIData {
+  text: string;
 }
 
-const Notifications: React.FC = () => {
-  const [notify, setNotify] = useState<NotifyData | null>(null);
+const TextUI: React.FC = () => {
+  const [text, setText] = useState<string | null>(null);
 
-  useNuiEvent<NotifyData>('notify', (data) => {
-    setNotify(data);
-    setTimeout(() => setNotify(null), 3000);
-  });
+  useNuiEvent<TextUIData>('showTextUI', (data) => setText(data.text));
+  useNuiEvent('hideTextUI', () => setText(null));
 
-  if (!notify) return null;
+  if (!text) return null;
 
   return (
-    <div style={{ position: 'absolute', top: 20, right: 20, color: 'white' }}>
-      <b>{notify.title}</b>
-      <p>{notify.description}</p>
+    <div style={{ position: 'absolute', top: '50%', left: 20, color: 'white' }}>
+      {text}
     </div>
   );
 };
 
-export default Notifications;
+export default TextUI;
 ```
 
 ### 2. Tilføj den i `App.tsx`
 
 ```tsx
-import Notifications from './features/notifications/Notifications';
+import TextUI from './features/textui/TextUI';
 
 <MantineProvider withNormalizeCSS withGlobalStyles theme={{ ...theme, ...config }}>
-  <Notifications />
+  <TextUI />
   {isEnvBrowser() && <Dev />}
 </MantineProvider>
 ```
@@ -115,34 +182,36 @@ import Notifications from './features/notifications/Notifications';
 ```ts
 export const debugGroups: DebugGroup[] = [
   {
-    title: 'Notifications',
+    title: 'TextUI',
     actions: [
       {
-        label: 'Send notification',
-        run: () =>
-          debugData([
-            { action: 'notify', data: { title: 'Test', description: 'Det virker!' } },
-          ]),
+        label: 'Vis TextUI',
+        run: () => debugData([{ action: 'showTextUI', data: { text: '[E] Åbn døren' } }]),
+      },
+      {
+        label: 'Skjul TextUI',
+        run: () => debugData([{ action: 'hideTextUI', data: null }]),
       },
     ],
   },
 ];
 ```
 
-Klik på den orange knap nede i højre hjørne, og din knap står nu under **Notifications**.
+Klik på den orange knap nede i højre hjørne, og dine knapper står nu under **TextUI**.
 
-> `action` skal være det samme navn som i `useNuiEvent('notify', ...)`.
+> `action` skal være det samme navn som i `useNuiEvent('showTextUI', ...)`.
+
+Har du stadig eksemplet, så sæt din gruppe ind ved siden af: `[exampleDebug, { title: 'TextUI', ... }]`.
 
 ### 4. Send beskeden fra Lua
 
 ```lua
 SendNUIMessage({
-    action = 'notify',
-    data = {
-        title = 'Test',
-        description = 'Det virker!'
-    }
+    action = 'showTextUI',
+    data = { text = '[E] Åbn døren' }
 })
+
+SendNUIMessage({ action = 'hideTextUI' })
 ```
 
 ### 5. Send data tilbage til Lua

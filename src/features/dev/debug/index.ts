@@ -1,4 +1,5 @@
 import { debugData } from '../../../utils/debugData';
+import { exampleDebug } from '../../example/debug';
 
 export interface DebugAction {
   label: string;
@@ -10,6 +11,6 @@ export interface DebugGroup {
   actions: DebugAction[];
 }
 
-export const debugGroups: DebugGroup[] = [];
+export const debugGroups: DebugGroup[] = [exampleDebug];
 
 export { debugData };
