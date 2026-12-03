@@ -18,7 +18,6 @@ const App: React.FC = () => {
 
   return (
     <MantineProvider withNormalizeCSS withGlobalStyles theme={{ ...theme, ...config }}>
-      {/* Tilføj dine UI-komponenter her, fx <Notifications /> */}
       {isEnvBrowser() && <Dev />}
     </MantineProvider>
   );

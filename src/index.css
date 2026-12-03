@@ -43,5 +43,5 @@ code {
 }
 
 .slow-spin {
-  animation: fa-spin 3s linear infinite !important; /* Adjust duration as needed */
+  animation: fa-spin 3s linear infinite !important;
 }
