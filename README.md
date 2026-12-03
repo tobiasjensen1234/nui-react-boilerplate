@@ -52,13 +52,13 @@ src/
 git clone https://github.com/tobiasjensen1234/nui-react-boilerplate.git web
 cd web
 ```
-2. Installer pakkerne med [pnpm](https://pnpm.io/installation) (har du det ikke, så kør `npm install -g pnpm` først)
+2. Installer pakkerne
 ```bash
-pnpm install
+npm install
 ```
 3. Start dev-serveren og åbn [http://localhost:3000](http://localhost:3000)
 ```bash
-pnpm dev
+npm run dev
 ```
 
 ## ❔ Brug
@@ -178,9 +178,9 @@ end)
 
 1. Byg projektet
 ```bash
-pnpm build
+npm run build
 ```
-Under udvikling in-game kan du bruge `pnpm start:game`, som bygger automatisk, når du gemmer.
+Under udvikling in-game kan du bruge `npm run start:game`, som bygger automatisk, når du gemmer.
 
 2. Peg på buildet i din **fxmanifest.lua**
 ```lua
