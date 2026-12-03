@@ -6,7 +6,7 @@ interface DebugEvent<T = any> {
 }
 
 export const debugData = <P>(events: DebugEvent<P>[], timer = 1000): void => {
-  if (process.env.NODE_ENV === 'development' && isEnvBrowser()) {
+  if (isEnvBrowser()) {
     for (const event of events) {
       setTimeout(() => {
         window.dispatchEvent(
